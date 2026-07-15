@@ -167,15 +167,8 @@ steps:
 
 查看全部可用音色：
 
-```bash
-python -m edge_tts --list-voices
-```
-
-Windows 上如果 `python` 命令不可用，可尝试：
-
-```bash
-py -m edge_tts --list-voices
-```
+- 访问微软语音库文档：[Microsoft Azure TTS 语言支持](https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/language-support?tabs=tts)
+- 或搜索 **Neural 音色**（如 `zh-CN-XiaoxiaoNeural`），筛选支持 Edge 浏览器朗读的免费音色
 
 ### 更多示例
 
@@ -244,9 +237,9 @@ cp -r .claude/skills/system-tutorial ~/.claude/skills/
 ## 依赖要求
 
 - Node.js 18+
-- Python 3.8+（用于 edge-tts）
 - FFmpeg（Remotion 渲染需要）
 - Chrome / Chrome Headless Shell（用于 Remotion 渲染）
+- 可访问微软 Edge 在线 TTS 服务的网络环境
 
 ### Chrome Headless Shell 安装说明
 

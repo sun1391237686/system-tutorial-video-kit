@@ -38,16 +38,16 @@ metadata:
 
 - 只需要普通视频剪辑，而非屏幕操作录屏
 - 目标流程无法通过 Playwright 自动化（如需物理设备、复杂身份验证且无测试账号）
-- 用户未安装 Node.js、Python、FFmpeg、Chrome 等前置依赖，且无法即时安装
+- 用户未安装 Node.js、FFmpeg、Chrome 等前置依赖，且无法即时安装
 
 ## 前置依赖
 
 执行本 Skill 前，请确保环境已满足以下条件：
 
 - Node.js 18+
-- Python 3.8+（用于 edge-tts）
 - FFmpeg（Remotion 渲染需要）
 - Chrome / Chrome Headless Shell（用于 Remotion 渲染）
+- 可访问微软 Edge 在线 TTS 服务的网络环境
 - 已运行 `npm run setup` 安装根目录、`template/` 和 `runner/` 的依赖
 
 ### 环境检查
@@ -56,7 +56,6 @@ metadata:
 
 ```bash
 node -v          # 需要 ≥ 18
-python --version # 需要 ≥ 3.8；Windows 也可能是 python 或 py
 ffmpeg -version  # 需要已安装并加入 PATH
 ```
 

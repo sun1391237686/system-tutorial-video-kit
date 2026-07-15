@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 import YAML from 'yaml';
+import { EdgeTTS } from 'node-edge-tts';
 import { parseMedia } from '@remotion/media-parser';
 import { nodeReader } from '@remotion/media-parser/node';
 import { parseSrt } from '@remotion/captions';
@@ -17,16 +17,6 @@ function resolveConfig(): TutorialConfig {
   return YAML.parse(content) as TutorialConfig;
 }
 
-function getPythonCommand(): string {
-  // Windows 优先用 py 启动器
-  try {
-    execSync('py --version', { stdio: 'ignore' });
-    return 'py -m edge_tts';
-  } catch {
-    return 'python3 -m edge_tts';
-  }
-}
-
 async function getAudioDuration(audioPath: string): Promise<number> {
   const result = await parseMedia({
     src: audioPath,
@@ -35,6 +25,28 @@ async function getAudioDuration(audioPath: string): Promise<number> {
     acknowledgeRemotionLicense: true,
   });
   return result.durationInSeconds ?? 0;
+}
+
+interface NodeEdgeTtsCue {
+  part: string;
+  start: number;
+  end: number;
+}
+
+function msToSrtTime(ms: number): string {
+  const hours = Math.floor(ms / 3600000);
+  const minutes = Math.floor((ms % 3600000) / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  const millis = ms % 1000;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')},${String(millis).padStart(3, '0')}`;
+}
+
+function createSrtFromNodeEdgeTtsCues(cues: NodeEdgeTtsCue[]): string {
+  return cues
+    .map((cue, index) => {
+      return `${index + 1}\n${msToSrtTime(cue.start)} --> ${msToSrtTime(cue.end)}\n${cue.part.trim()}\n`;
+    })
+    .join('\n');
 }
 
 interface AudioInfo {
@@ -239,22 +251,36 @@ async function main() {
   const audioPath = path.join(audioDir, 'voice.mp3');
   const srtPath = path.join(subtitleDir, 'voice.srt');
 
-  const cmd = getPythonCommand();
   const voice = tts.voice ?? 'zh-CN-XiaoxiaoNeural';
   const rate = tts.rate ?? '+0%';
   const volume = tts.volume ?? '+0%';
   const pitch = tts.pitch ?? '+0Hz';
 
-  const fullCmd = `${cmd} --voice "${voice}" --rate "${rate}" --volume "${volume}" --pitch "${pitch}" --text "${fullText.replace(/"/g, '\\"')}" --write-media "${audioPath}" --write-subtitles "${srtPath}"`;
-
   console.log('🎙️  正在生成 TTS...');
-  console.log(`   命令: ${fullCmd}`);
+  console.log(`   音色: ${voice}, 语速: ${rate}, 音量: ${volume}, 音调: ${pitch}`);
 
   try {
-    execSync(fullCmd, { stdio: 'inherit' });
+    const edgeTts = new EdgeTTS({
+      voice,
+      rate,
+      volume,
+      pitch,
+      saveSubtitles: true,
+      timeout: 60000,
+    });
+    await edgeTts.ttsPromise(fullText, audioPath);
+
+    const subtitleJsonPath = `${audioPath}.json`;
+    if (!fs.existsSync(subtitleJsonPath)) {
+      throw new Error(`未生成字幕文件: ${subtitleJsonPath}`);
+    }
+    const cues = JSON.parse(fs.readFileSync(subtitleJsonPath, 'utf-8')) as NodeEdgeTtsCue[];
+    fs.writeFileSync(srtPath, createSrtFromNodeEdgeTtsCues(cues), 'utf-8');
+
+    // 清理 node-edge-tts 生成的中间 json 字幕
+    fs.unlinkSync(subtitleJsonPath);
   } catch (err) {
-    console.error('❌ edge-tts 生成失败，请确认已安装 edge-tts：');
-    console.error('   py -m pip install edge-tts');
+    console.error('❌ edge-tts 生成失败');
     throw err;
   }
 
