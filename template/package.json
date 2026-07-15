@@ -1,0 +1,30 @@
+{
+  "name": "system-tutorial-template",
+  "version": "0.1.0",
+  "description": "Remotion template for system tutorial videos",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "generate": "tsx scripts/generate-tts.ts",
+    "record": "echo 'Please run record from ../runner'",
+    "build": "tsx scripts/prepare-metadata.ts",
+    "render": "remotion render src/index.ts Tutorial out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.489",
+    "@remotion/cli": "4.0.489",
+    "@remotion/google-fonts": "4.0.489",
+    "@remotion/media-parser": "4.0.489",
+    "@remotion/player": "4.0.489",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.489",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "tsx": "^4.23.0",
+    "typescript": "^5.5.3"
+  }
+}

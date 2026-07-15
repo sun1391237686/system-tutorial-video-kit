@@ -1,0 +1,69 @@
+metadata:
+  title: "混合教程示例：浏览器 + OBS 系统操作"
+  description: "演示如何在浏览器操作中间插入 OBS 录制的系统级素材"
+  resolution: "2560x1440"
+  fps: 30
+  bitrate: "20M"
+  output_filename: "mixed-tutorial.mp4"
+
+tts:
+  provider: "edge-tts"
+  voice: "zh-CN-XiaoxiaoNeural"
+
+style:
+  subtitle:
+    mode: "lyric"
+    position: "bottom"
+    font_size: 34
+
+assets:
+  intro:
+    enabled: false
+  outro:
+    enabled: false
+
+steps:
+  - id: "open_login"
+    type: "navigate"
+    url: "https://www.artd.pro/"
+    narration: "大家好，今天演示一个混合教程。"
+    wait_after: 800
+
+  - id: "drag_slider"
+    type: "drag"
+    selector: ".drag_verify .dv_handler"
+    direction: "right"
+    distance: 399
+    narration: "拖动滑块完成验证。"
+
+  - id: "click_login"
+    type: "click"
+    selector: 'button:has-text("登录")'
+    wait_after: 500
+    narration: "输入账号密码登录。"
+
+  # 插入一段 OBS 手动录制的系统级素材
+  - id: "open_system_settings"
+    type: "obs"
+    mode: "manual"
+    video: "assets/system-settings.webm"
+    duration: 1500
+
+  # obs 步骤后必须重新 navigate，恢复浏览器状态
+  - id: "navigate_back_to_console"
+    type: "navigate"
+    url: "https://www.artd.pro/#/dashboard/console"
+    wait_for_selector: 'text=总访问次数'
+    narration: "系统设置演示完成后，回到 Art Design Pro 控制台。"
+
+  - id: "scroll_console"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "浏览控制台数据。"
+
+  - id: "wait_end"
+    type: "wait"
+    duration: 0

@@ -1,0 +1,157 @@
+metadata:
+  title: "MateClaw 文档站浏览教程"
+  description: "演示 MateClaw 自部署团队 AI 操作系统文档站的核心内容"
+  resolution: "1920x1080"
+  fps: 30
+  bitrate: "20M"
+  output_filename: "mateclaw-docs-tutorial.mp4"
+
+tts:
+  provider: "edge-tts"
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "+0%"
+  volume: "+0%"
+  pitch: "+0Hz"
+
+style:
+  subtitle:
+    mode: "lyric"
+    position: "bottom"
+    font_size: 34
+    max_width: "75%"
+  cursor:
+    show: true
+    style: "arrow-glow"
+    color: "#00D4FF"
+  highlight:
+    enabled: true
+    type: "spotlight"
+    duration_ms: 1200
+    radius: 180
+
+assets:
+  intro:
+    enabled: true
+    title: "MateClaw"
+    subtitle: "文档站浏览教程"
+    duration_seconds: 3
+  outro:
+    enabled: true
+    text: "感谢观看"
+    duration_seconds: 3
+
+steps:
+  # Segment 1: 产品介绍
+  - id: "navigate_home"
+    type: "navigate"
+    url: "https://claw.mate.vip/"
+    section: "产品介绍"
+    wait_after: 1500
+    narration: "大家好，今天介绍 MateClaw，一个自部署的团队 AI 操作系统。"
+
+  - id: "scroll_home_features"
+    type: "scroll"
+    direction: "down"
+    step: 500
+    delay: 800
+    max_steps: 2
+    narration: "首页展示了 MateClaw 的核心理念：一个 OS 覆盖全能力，一个 JAR 自部署落地，数据不出户。"
+
+  - id: "click_docs"
+    type: "click"
+    selector: 'a:has-text("阅读文档")'
+    highlight: true
+    wait_after: 2000
+    narration: "点击阅读文档，进入 MateClaw 的官方文档站。"
+
+  # Segment 2: 项目介绍
+  - id: "wait_docs_loaded"
+    type: "wait"
+    selector: 'h1:has-text("MateClaw")'
+    section: "项目介绍"
+
+  - id: "scroll_intro"
+    type: "scroll"
+    direction: "down"
+    step: 500
+    delay: 800
+    max_steps: 3
+    narration: "文档首页详细介绍了 MateClaw 的三大特点：主动、会做梦、可审批。"
+
+  - id: "navigate_quickstart"
+    type: "navigate"
+    url: "https://claw.mate.vip/docs/zh/quickstart.html"
+    section: "快速开始"
+    wait_after: 2000
+    narration: "如果想快速上手，可以查看快速开始指南。"
+
+  # Segment 3: 快速开始
+  - id: "wait_quickstart"
+    type: "wait"
+    selector: 'h1:has-text("快速开始")'
+
+  - id: "scroll_quickstart"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "快速开始页面提供了 Docker、桌面端和源码三种部署方式，60 秒就能跑起来。"
+
+  # Segment 4: 核心能力
+  - id: "navigate_agents"
+    type: "navigate"
+    url: "https://claw.mate.vip/docs/zh/agents.html"
+    section: "核心能力"
+    wait_after: 2000
+    narration: "再来看看核心能力之一，Agent 引擎。"
+
+  - id: "scroll_agents"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "Agent 引擎支持 Plan-and-Execute 和 ReAct 两种执行模式，适合不同的任务场景。"
+
+  - id: "navigate_wiki"
+    type: "navigate"
+    url: "https://claw.mate.vip/docs/zh/wiki.html"
+    wait_after: 2000
+    narration: "LLM Wiki 知识库可以把文档消化成结构化页面，并自动生成知识图谱。"
+
+  - id: "scroll_wiki"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "支持本地目录监听、实体抽取和坏链自修复，让知识库自己维护。"
+
+  - id: "navigate_memory"
+    type: "navigate"
+    url: "https://claw.mate.vip/docs/zh/memory.html"
+    wait_after: 2000
+    narration: "记忆系统按使用者隔离，并支持夜间巩固，避免上下文无限膨胀。"
+
+  - id: "scroll_memory"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "个人、团队和全局三层可见性控制，确保不同用户的数据不会串。"
+
+  - id: "navigate_content_studio"
+    type: "navigate"
+    url: "https://claw.mate.vip/docs/zh/content-studio.html"
+    wait_after: 2000
+    narration: "最新 1.8.0 版本还推出了内容工作室。"
+
+  - id: "scroll_content_studio"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "从一句话选题到公众号、小红书成品，内容工作室可以完成去 AI 化、排版和交付全流程。感谢观看。"

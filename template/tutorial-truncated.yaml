@@ -1,0 +1,114 @@
+metadata:
+  title: "Art Design Pro 后台管理系统基础操作教程"
+  description: "演示 Art Design Pro 的登录、工作台和用户管理"
+  resolution: "1920x1080"
+  fps: 30
+  bitrate: "20M"
+  output_filename: "artd-pro-tutorial.mp4"
+
+tts:
+  provider: "edge-tts"
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "+0%"
+  volume: "+0%"
+  pitch: "+0Hz"
+
+style:
+  subtitle:
+    mode: "lyric"
+    position: "bottom"
+    font_size: 34
+    max_width: "75%"
+  cursor:
+    show: true
+    style: "arrow-glow"
+    color: "#00D4FF"
+  highlight:
+    enabled: true
+    type: "spotlight"
+    duration_ms: 1200
+    radius: 180
+
+assets:
+  intro:
+    enabled: true
+    title: "Art Design Pro"
+    subtitle: "后台管理系统基础操作教程"
+    duration_seconds: 3
+  outro:
+    enabled: true
+    text: "感谢观看"
+    duration_seconds: 3
+
+steps:
+  # Segment 1: 登录系统
+  - id: "navigate_login"
+    type: "navigate"
+    url: "https://www.artd.pro/"
+    section: "登录系统"
+    narration: "大家好，今天演示 Art Design Pro 后台管理系统。"
+
+  - id: "drag_slider"
+    type: "drag"
+    selector: ".drag_verify .dv_handler"
+    direction: "right"
+    distance: 399
+    narration: "拖动滑块完成安全验证。"
+
+  - id: "click_login"
+    type: "click"
+    selector: 'button:has-text("登录")'
+    highlight: true
+    wait_after: 800
+    narration: "点击登录按钮进入系统。"
+
+  # Segment 2: 认识工作台
+  - id: "navigate_console"
+    type: "navigate"
+    url: "https://www.artd.pro/#/dashboard/console"
+    wait_for_selector: 'text=总访问次数'
+    section: "认识工作台"
+    narration: "登录成功后进入工作台，这里展示了数据概览和常用指标。"
+
+  - id: "scroll_console"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "向下滚动查看更多数据卡片。"
+
+  # Segment 3: 用户管理
+  - id: "navigate_back_console"
+    type: "navigate"
+    url: "https://www.artd.pro/#/dashboard/console"
+    section: "用户管理"
+    narration: "接下来，通过左侧菜单进入用户管理。"
+
+  - id: "click_system_menu"
+    type: "click"
+    selector:
+      - '.el-sub-menu__title:has-text("系统管理")'
+      - '.el-sub-menu:has-text("系统管理")'
+      - 'text=系统管理'
+    wait_after: 500
+
+  - id: "click_user_menu"
+    type: "click"
+    selector:
+      - '.el-menu-item:has-text("用户管理")'
+      - 'text=用户管理'
+    highlight: true
+    wait_after: 800
+
+  - id: "wait_user_table"
+    type: "wait"
+    selector: ".el-table__row"
+
+  - id: "scroll_user_table"
+    type: "scroll"
+    direction: "down"
+    step: 300
+    delay: 600
+    max_steps: 2
+    narration: "这里展示了所有用户信息，支持搜索、编辑和权限配置。"

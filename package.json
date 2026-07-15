@@ -1,0 +1,25 @@
+{
+  "name": "system-tutorial-video-kit",
+  "version": "0.1.0",
+  "description": "A generic system-operation tutorial video generation kit powered by Remotion, Playwright and edge-tts.",
+  "scripts": {
+    "setup": "npm install && cd template && npm install && cd ../runner && npm install",
+    "generate": "cd template && npm run generate",
+    "record": "cd runner && npm run record",
+    "build": "cd template && npm run build",
+    "render": "cd template && npm run render",
+    "all": "npm run generate && npm run record && npm run build && npm run render"
+  },
+  "keywords": [
+    "remotion",
+    "playwright",
+    "tutorial",
+    "video-generation",
+    "tts",
+    "screen-recording",
+    "claude-code-skill"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {}
+}

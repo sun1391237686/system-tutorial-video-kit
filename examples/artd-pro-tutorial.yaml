@@ -1,0 +1,183 @@
+metadata:
+  title: "Art Design Pro 后台管理系统基础操作教程"
+  description: "演示 Art Design Pro 的登录、工作台、用户管理、文章列表和退出登录"
+  resolution: "1920x1080"
+  fps: 30
+  bitrate: "20M"
+  output_filename: "artd-pro-tutorial.mp4"
+
+tts:
+  provider: "edge-tts"
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "+0%"
+  volume: "+0%"
+  pitch: "+0Hz"
+
+style:
+  subtitle:
+    mode: "lyric"
+    position: "bottom"
+    font_size: 34
+    max_width: "75%"
+  cursor:
+    show: true
+    style: "arrow-glow"
+    color: "#00D4FF"
+  highlight:
+    enabled: true
+    type: "spotlight"
+    duration_ms: 1200
+    radius: 180
+
+assets:
+  intro:
+    enabled: true
+    title: "Art Design Pro"
+    subtitle: "后台管理系统基础操作教程"
+    duration_seconds: 3
+  outro:
+    enabled: true
+    text: "感谢观看"
+    duration_seconds: 3
+
+steps:
+  # Segment 1: 登录系统
+  - id: "navigate_login"
+    type: "navigate"
+    url: "https://www.artd.pro/"
+    section: "登录系统"
+    wait_after: 1500
+    narration: "大家好，今天演示 Art Design Pro 后台管理系统。"
+
+  - id: "drag_slider"
+    type: "drag"
+    selector: ".drag_verify .dv_handler"
+    direction: "right"
+    distance: 399
+    narration: "拖动滑块完成安全验证。"
+
+  - id: "click_login"
+    type: "click"
+    selector: 'button:has-text("登录")'
+    highlight: true
+    wait_after: 800
+    narration: "点击登录按钮进入系统。"
+
+  # Segment 2: 认识工作台
+  - id: "navigate_console"
+    type: "navigate"
+    url: "https://www.artd.pro/#/dashboard/console"
+    wait_for_selector: 'text=总访问次数'
+    section: "认识工作台"
+    narration: "登录成功后进入工作台，这里展示了数据概览和常用指标。"
+
+  - id: "scroll_console"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "向下滚动查看更多数据卡片和图表。"
+
+  # Segment 3: 用户管理
+  - id: "navigate_back_console"
+    type: "navigate"
+    url: "https://www.artd.pro/#/dashboard/console"
+    section: "用户管理"
+    narration: "接下来，通过左侧菜单进入用户管理。"
+
+  - id: "click_system_menu"
+    type: "click"
+    selector:
+      - '.el-sub-menu__title:has-text("系统管理")'
+      - '.el-sub-menu:has-text("系统管理")'
+      - 'text=系统管理'
+    wait_after: 500
+
+  - id: "click_user_menu"
+    type: "click"
+    selector:
+      - '.el-menu-item:has-text("用户管理")'
+      - 'text=用户管理'
+    highlight: true
+    wait_after: 800
+
+  - id: "wait_user_table"
+    type: "wait"
+    selector: ".el-table__row"
+
+  - id: "scroll_user_table"
+    type: "scroll"
+    direction: "down"
+    step: 300
+    delay: 600
+    max_steps: 2
+    narration: "这里展示了所有用户信息，支持搜索、编辑和权限配置。"
+
+  # Segment 4: 文章管理
+  - id: "navigate_article_list"
+    type: "navigate"
+    url: "https://www.artd.pro/#/dashboard/console"
+    section: "文章管理"
+    narration: "再来到文章管理，查看已发布的文章列表。"
+
+  - id: "click_article_menu"
+    type: "click"
+    selector:
+      - '.el-sub-menu__title:has-text("文章管理")'
+      - '.el-sub-menu:has-text("文章管理")'
+      - 'text=文章管理'
+    wait_after: 500
+
+  - id: "click_article_list_menu"
+    type: "click"
+    selector:
+      - '.el-menu-item:has-text("文章列表")'
+      - 'text=文章列表'
+    highlight: true
+    wait_after: 800
+
+  - id: "wait_article_list"
+    type: "wait"
+    selector: 'input[placeholder="输入文章标题查询"]'
+
+  - id: "scroll_article_list"
+    type: "scroll"
+    direction: "down"
+    step: 400
+    delay: 800
+    max_steps: 2
+    narration: "这里展示了各类技术文章，支持按年份筛选和搜索。"
+
+  # Segment 5: 退出登录
+  - id: "navigate_console_logout"
+    type: "navigate"
+    url: "https://www.artd.pro/#/dashboard/console"
+    section: "安全退出"
+    narration: "操作完成后，我们安全退出系统。"
+
+  - id: "click_avatar"
+    type: "click"
+    selector:
+      - 'img.rounded-full[src^="data:image"]'
+      - 'img.rounded-full'
+      - '.el-tooltip__trigger.rounded-full'
+    highlight: true
+    wait_after: 800
+
+  - id: "click_logout"
+    type: "click"
+    selector:
+      - '.log-out'
+      - 'text=退出登录'
+    highlight: true
+    wait_after: 1000
+
+  - id: "click_confirm_logout"
+    type: "click"
+    selector:
+      - '.el-message-box__btns button:has-text("确定")'
+      - 'button:has-text("确定")'
+    highlight: true
+    wait_after: 2000
+    narration: "点击右上角头像，选择退出登录。感谢观看。"

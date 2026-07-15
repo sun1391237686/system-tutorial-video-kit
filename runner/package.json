@@ -1,0 +1,20 @@
+{
+  "name": "system-tutorial-runner",
+  "version": "0.1.0",
+  "description": "Playwright-based recorder for system tutorial videos",
+  "scripts": {
+    "record": "tsx src/record.ts",
+    "obs-checklist": "tsx src/obs-checklist.ts"
+  },
+  "dependencies": {
+    "ghost-cursor": "^1.4.2",
+    "obs-websocket-js": "^5.0.8",
+    "playwright": "^1.61.0",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.23.0",
+    "typescript": "^5.5.3"
+  }
+}
