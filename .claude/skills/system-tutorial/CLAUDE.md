@@ -9,7 +9,7 @@
 Browser 操作会被自动分组为独立 segment，每个 segment 单独录屏、单独调速：
 
 - Segment boundary：每个 `navigate` 步骤、以及每个 `obs` 步骤之后的第一个 browser 步骤。
-- 每个 segment 生成一个独立的 `segment-*.webm` 视频文件。
+- 每个 segment 生成一个独立的 `segment-*.mp4` 视频文件（H.264，避免 webm VP9 在 Remotion 中解码/seek 出现黑帧）。
 - 每个 segment 拥有独立的 `playbackRate`，只对齐该 segment 对应的音频片段。
 - AI 编写 YAML 时必须保证：每个 browser segment 以 `navigate` 开始、且至少包含一个 `narration`。
 

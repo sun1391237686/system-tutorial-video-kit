@@ -41,10 +41,58 @@ function msToSrtTime(ms: number): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')},${String(millis).padStart(3, '0')}`;
 }
 
+function normalizeTextForMatching(text: string): string {
+  return text
+    .replace(/\s+/g, '')
+    .replace(/[，。！？、；：""''（）]/g, ',')
+    .toLowerCase();
+}
+
+/**
+ * node-edge-tts 默认返回字词级字幕。这里按原始 narration 句子聚合，
+ * 使视频里每一句 narration 作为一条完整字幕显示，并保留原句标点。
+ */
+function groupCuesByNarration(
+  cues: NodeEdgeTtsCue[],
+  narrations: string[]
+): NodeEdgeTtsCue[] {
+  const groups: NodeEdgeTtsCue[] = [];
+  let cueIndex = 0;
+
+  for (const narration of narrations) {
+    const targetText = narration.trim();
+    const targetLen = normalizeTextForMatching(targetText).length;
+    if (targetLen === 0) continue;
+
+    let accumulatedLen = 0;
+    const startCues: NodeEdgeTtsCue[] = [];
+
+    while (cueIndex < cues.length && accumulatedLen < targetLen) {
+      const cue = cues[cueIndex];
+      startCues.push(cue);
+      accumulatedLen += normalizeTextForMatching(cue.part).length;
+      cueIndex++;
+    }
+
+    if (startCues.length === 0) continue;
+
+    const startMs = startCues[0].start;
+    const endMs = startCues[startCues.length - 1].end;
+
+    groups.push({
+      part: targetText,
+      start: startMs,
+      end: endMs,
+    });
+  }
+
+  return groups;
+}
+
 function createSrtFromNodeEdgeTtsCues(cues: NodeEdgeTtsCue[]): string {
   return cues
     .map((cue, index) => {
-      return `${index + 1}\n${msToSrtTime(cue.start)} --> ${msToSrtTime(cue.end)}\n${cue.part.trim()}\n`;
+      return `${index + 1}\n${msToSrtTime(cue.start)} --> ${msToSrtTime(cue.end)}\n${cue.part}\n`;
     })
     .join('\n');
 }
@@ -275,7 +323,8 @@ async function main() {
       throw new Error(`未生成字幕文件: ${subtitleJsonPath}`);
     }
     const cues = JSON.parse(fs.readFileSync(subtitleJsonPath, 'utf-8')) as NodeEdgeTtsCue[];
-    fs.writeFileSync(srtPath, createSrtFromNodeEdgeTtsCues(cues), 'utf-8');
+    const sentenceCues = groupCuesByNarration(cues, narrations);
+    fs.writeFileSync(srtPath, createSrtFromNodeEdgeTtsCues(sentenceCues), 'utf-8');
 
     // 清理 node-edge-tts 生成的中间 json 字幕
     fs.unlinkSync(subtitleJsonPath);

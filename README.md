@@ -85,7 +85,64 @@ template/out/video.mp4
 npm run setup
 ```
 
-这会同时安装根目录、template/ 和 runner/ 的依赖。
+这会同时安装根目录、`template/` 和 `runner/` 的依赖。
+
+接着安装 Playwright 浏览器（录制需要）：
+
+```bash
+cd runner
+npx playwright install chromium
+```
+
+然后准备 Remotion 渲染所需的 Chrome Headless Shell。`template/remotion.config.ts` 中配置的路径为项目根目录的 `chrome-headless-shell-win64/`（该目录已被 `.gitignore` 忽略，不会提交）。
+
+如果项目根目录还没有 `chrome-headless-shell-win64/`，先临时注释 `template/remotion.config.ts` 中的 `Config.setBrowserExecutable(...)` 一行，然后执行：
+
+```bash
+cd template
+npx remotion browser ensure
+```
+
+如果 Remotion 把浏览器下载到了 `template/node_modules/.remotion/...`，请将其复制到项目根目录：
+
+```bash
+# Windows PowerShell
+Copy-Item -Recurse -Force "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64" "../chrome-headless-shell-win64"
+
+# Git Bash / Linux / macOS
+cp -r "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64" "../chrome-headless-shell-win64"
+```
+
+复制后恢复 `remotion.config.ts` 中的 `Config.setBrowserExecutable(...)`，并验证：
+
+```bash
+npx remotion browser ensure
+```
+
+应输出 `Has browser at ../chrome-headless-shell-win64/chrome-headless-shell.exe`。
+
+最后准备 Runner 录制所需的 FFmpeg（使用项目根目录相对路径）：
+
+```bash
+cd runner
+npm run download-ffmpeg
+```
+
+或手动复制系统 FFmpeg 到项目根目录：
+
+```bash
+# Windows PowerShell
+Copy-Item -Recurse -Force "C:\path\to\ffmpeg\bin\*.exe" "../ffmpeg/"
+
+# Git Bash / Linux / macOS
+cp /path/to/ffmpeg/bin/* ../ffmpeg/
+```
+
+验证：
+
+```bash
+../ffmpeg/ffmpeg.exe -version
+```
 
 ### 2. 复制示例配置
 
@@ -236,23 +293,103 @@ cp -r .claude/skills/system-tutorial ~/.claude/skills/
 
 ## 依赖要求
 
-- Node.js 18+
-- FFmpeg（Remotion 渲染需要）
-- Chrome / Chrome Headless Shell（用于 Remotion 渲染）
-- 可访问微软 Edge 在线 TTS 服务的网络环境
+### 必须安装
+
+| 依赖 | 用途 | 安装/检查命令 |
+|---|---|---|
+| Node.js 18+ | 运行所有脚本 | `node -v` |
+| FFmpeg | runner 切分录制视频 | 见下方「Runner 专用 FFmpeg」 |
+| Chrome Headless Shell | Remotion 无头渲染 | 见下方安装说明 |
+| 可访问微软服务 | edge-tts 在线配音 | `curl -I https://speech.platform.bing.com` |
+
+> 注：Remotion 4.x 已内置 FFmpeg，渲染阶段无需额外安装。
+
+### 项目依赖安装
+
+本项目由三个子项目组成，必须分别安装依赖：
+
+```bash
+npm run setup
+```
+
+或手动执行：
+
+```bash
+npm install
+cd template && npm install
+cd ../runner && npm install
+```
+
+### Playwright 浏览器（录制需要）
+
+`runner/` 使用 Playwright 录制屏幕，`npm install` 不会自动下载浏览器：
+
+```bash
+cd runner
+npx playwright install chromium
+```
+
+### Runner 专用 FFmpeg（录制切分需要）
+
+`runner/src/record.ts` 在录制完成后会用 FFmpeg 把完整视频按 segment 切分成多个片段。它使用项目根目录的相对路径：
+
+```
+<项目根目录>/ffmpeg/ffmpeg.exe
+```
+
+#### 方式一：自动下载（Windows）
+
+```bash
+cd runner
+npm run download-ffmpeg
+```
+
+#### 方式二：手动复制
+
+如果你系统已经安装了 FFmpeg，直接复制到项目根目录即可：
+
+```bash
+# Windows PowerShell（把路径换成你本机的 ffmpeg bin 目录）
+Copy-Item -Recurse -Force "C:\path\to\ffmpeg\bin\*.exe" "../ffmpeg/"
+
+# Git Bash / Linux / macOS
+cp /path/to/ffmpeg/bin/* ../ffmpeg/
+```
+
+验证：
+
+```bash
+../ffmpeg/ffmpeg.exe -version
+```
 
 ### Chrome Headless Shell 安装说明
 
-Remotion 渲染时需要 Chrome Headless Shell。首次执行 `npm run render` 时，Remotion 会自动尝试下载，但如果网络较慢或下载失败，可以手动下载。
+`template/remotion.config.ts` 中通过 `Config.setBrowserExecutable("../chrome-headless-shell-win64/chrome-headless-shell.exe")` 指定了渲染浏览器路径。首次使用前，需要让 Remotion 下载对应版本的 Chrome Headless Shell 并放到项目根目录。
 
 #### 方式一：自动下载（推荐）
 
 ```bash
 cd template
-npx remotion render src/index.ts Tutorial out/video.mp4
+npx remotion browser ensure
 ```
 
-Remotion 会自动下载匹配版本的 Chrome Headless Shell。
+如果 Remotion 把浏览器下载到 `template/node_modules/.remotion/...`，请复制到项目根目录：
+
+```bash
+# Windows PowerShell
+Copy-Item -Recurse -Force "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64" "../chrome-headless-shell-win64"
+
+# Git Bash / Linux / macOS
+cp -r "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64" "../chrome-headless-shell-win64"
+```
+
+验证配置是否正确：
+
+```bash
+npx remotion browser ensure
+```
+
+应输出 `Has browser at ../chrome-headless-shell-win64/chrome-headless-shell.exe`。
 
 #### 方式二：手动下载
 

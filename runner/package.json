@@ -4,7 +4,8 @@
   "description": "Playwright-based recorder for system tutorial videos",
   "scripts": {
     "record": "tsx src/record.ts",
-    "obs-checklist": "tsx src/obs-checklist.ts"
+    "obs-checklist": "tsx src/obs-checklist.ts",
+    "download-ffmpeg": "tsx scripts/download-ffmpeg.ts"
   },
   "dependencies": {
     "ghost-cursor": "^1.4.2",

@@ -46,30 +46,35 @@ steps:
     type: "navigate"
     url: "https://www.artd.pro/"
     section: "登录系统"
-    wait_after: 1500
     narration: "大家好，今天演示 Art Design Pro 后台管理系统。"
+
+  - id: "wait_login_page_ready"
+    type: "wait"
+    selector: ".drag_verify .dv_handler"
+    wait_after: 500
+    narration: "页面正在加载，请稍等。"
 
   - id: "drag_slider"
     type: "drag"
     selector: ".drag_verify .dv_handler"
     direction: "right"
-    distance: 399
+    distance: 405
+    wait_after: 300
     narration: "拖动滑块完成安全验证。"
 
   - id: "click_login"
     type: "click"
     selector: 'button:has-text("登录")'
     highlight: true
-    wait_after: 800
+    wait_after: 200
     narration: "点击登录按钮进入系统。"
 
-  # Segment 2: 认识工作台
-  - id: "navigate_console"
-    type: "navigate"
-    url: "https://www.artd.pro/#/dashboard/console"
-    wait_for_selector: 'text=总访问次数'
-    section: "认识工作台"
-    narration: "登录成功后进入工作台，这里展示了数据概览和常用指标。"
+  # Segment 2: 认识工作台（登录后自然跳转）
+  - id: "wait_login_complete"
+    type: "wait"
+    selector: 'text=总访问次数'
+    wait_after: 500
+    narration: "系统正在验证身份并加载工作台，请稍等。"
 
   - id: "scroll_console"
     type: "scroll"
@@ -79,32 +84,17 @@ steps:
     max_steps: 2
     narration: "向下滚动查看更多数据卡片和图表。"
 
-  # Segment 3: 用户管理
-  - id: "navigate_back_console"
+  # Segment 3: 用户管理（直接跳转到目标路由，避免菜单点击过渡黑屏）
+  - id: "navigate_user_management"
     type: "navigate"
-    url: "https://www.artd.pro/#/dashboard/console"
+    url: "https://www.artd.pro/#/system/user"
     section: "用户管理"
-    narration: "接下来，通过左侧菜单进入用户管理。"
-
-  - id: "click_system_menu"
-    type: "click"
-    selector:
-      - '.el-sub-menu__title:has-text("系统管理")'
-      - '.el-sub-menu:has-text("系统管理")'
-      - 'text=系统管理'
-    wait_after: 500
-
-  - id: "click_user_menu"
-    type: "click"
-    selector:
-      - '.el-menu-item:has-text("用户管理")'
-      - 'text=用户管理'
-    highlight: true
-    wait_after: 800
+    narration: "接下来，进入用户管理。"
 
   - id: "wait_user_table"
     type: "wait"
     selector: ".el-table__row"
+    wait_after: 500
 
   - id: "scroll_user_table"
     type: "scroll"
@@ -114,32 +104,17 @@ steps:
     max_steps: 2
     narration: "这里展示了所有用户信息，支持搜索、编辑和权限配置。"
 
-  # Segment 4: 文章管理
+  # Segment 4: 文章管理（直接跳转到目标路由）
   - id: "navigate_article_list"
     type: "navigate"
-    url: "https://www.artd.pro/#/dashboard/console"
+    url: "https://www.artd.pro/#/article/article-list"
     section: "文章管理"
     narration: "再来到文章管理，查看已发布的文章列表。"
 
-  - id: "click_article_menu"
-    type: "click"
-    selector:
-      - '.el-sub-menu__title:has-text("文章管理")'
-      - '.el-sub-menu:has-text("文章管理")'
-      - 'text=文章管理'
-    wait_after: 500
-
-  - id: "click_article_list_menu"
-    type: "click"
-    selector:
-      - '.el-menu-item:has-text("文章列表")'
-      - 'text=文章列表'
-    highlight: true
-    wait_after: 800
-
   - id: "wait_article_list"
     type: "wait"
-    selector: 'input[placeholder="输入文章标题查询"]'
+    selector: "input[placeholder=\"输入文章标题查询\"]"
+    wait_after: 500
 
   - id: "scroll_article_list"
     type: "scroll"

@@ -177,11 +177,19 @@ function splitVideoWithFFmpeg(
   startMs: number,
   durationMs: number
 ): void {
+  const ffmpegPath = path.join(PROJECT_ROOT, 'ffmpeg', 'ffmpeg.exe');
+  if (!fs.existsSync(ffmpegPath)) {
+    throw new Error(
+      `找不到 ffmpeg: ${ffmpegPath}\n` +
+        '请把 ffmpeg.exe 放到项目根目录的 ffmpeg/ 文件夹，' +
+        '或运行 npm run download-ffmpeg 自动下载（Windows）。'
+    );
+  }
+
   const startSec = (startMs / 1000).toFixed(3);
   const durationSec = (durationMs / 1000).toFixed(3);
-  const ffmpegPath = 'D:\\workPy\\live-sniff\\ffmpeg\\ffmpeg.exe';
-  // 重新编码，避免 -c copy 在非关键帧切分导致空文件
-  const cmd = `"${ffmpegPath}" -y -ss ${startSec} -i "${sourcePath}" -t ${durationSec} -c:v libvpx-vp9 -b:v 2M -an "${outputPath}"`;
+  // 重新编码为 H.264 MP4，避免 VP9 webm 在 Remotion 中解码/seek 出现黑帧
+  const cmd = `"${ffmpegPath}" -y -ss ${startSec} -i "${sourcePath}" -t ${durationSec} -c:v libx264 -pix_fmt yuv420p -preset fast -crf 23 -an "${outputPath}"`;
   console.log(`   切分视频: ${cmd}`);
   execSync(cmd, { stdio: 'inherit' });
 }
@@ -315,9 +323,9 @@ async function main() {
   const fullVideoPath = findRecordedVideo(videoDir);
   console.log(`   完整视频: ${fullVideoPath}`);
 
-  // 用 FFmpeg 切分 segment
+  // 用 FFmpeg 切分 segment（输出 H.264 MP4，避免 webm VP9 黑帧）
   for (const timing of segmentTimings) {
-    const segmentFile = path.join(videoDir, `segment-${timing.segmentIndex}.webm`);
+    const segmentFile = path.join(videoDir, `segment-${timing.segmentIndex}.mp4`);
     const durationMs = timing.endTimeMs - timing.startTimeMs;
     if (durationMs <= 0) {
       console.warn(`⚠️ Segment ${timing.segmentIndex} 时长为 ${durationMs}ms，跳过切分`);
@@ -335,7 +343,7 @@ async function main() {
     clipManifest.clips.push({
       id: segment.id,
       type: 'browser',
-      src: `video/segment-${timing.segmentIndex}.webm`,
+      src: `video/segment-${timing.segmentIndex}.mp4`,
       segmentIndex: timing.segmentIndex,
       stepIds: segment.steps.map((s) => s.id),
       startTimeMs: timing.startTimeMs,

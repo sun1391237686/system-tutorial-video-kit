@@ -45,8 +45,9 @@ metadata:
 执行本 Skill 前，请确保环境已满足以下条件：
 
 - Node.js 18+
-- FFmpeg（Remotion 渲染需要）
-- Chrome / Chrome Headless Shell（用于 Remotion 渲染）
+- FFmpeg（runner 录制切分视频需要，需放到项目根目录 `ffmpeg/`）
+- Playwright Chromium 浏览器（屏幕录制需要）
+- Chrome Headless Shell（Remotion 渲染需要，需放到项目根目录 `chrome-headless-shell-win64/`）
 - 可访问微软 Edge 在线 TTS 服务的网络环境
 - 已运行 `npm run setup` 安装根目录、`template/` 和 `runner/` 的依赖
 
@@ -56,18 +57,126 @@ metadata:
 
 ```bash
 node -v          # 需要 ≥ 18
-ffmpeg -version  # 需要已安装并加入 PATH
+../ffmpeg/ffmpeg.exe -version  # runner 使用项目根目录的 ffmpeg
 ```
 
-然后安装项目依赖：
+### 安装项目依赖
 
 ```bash
 npm run setup
 ```
 
+或手动分别安装：
+
+```bash
+npm install
+cd template && npm install
+cd ../runner && npm install
+```
+
+### 安装 Playwright 浏览器
+
+```bash
+cd runner
+npx playwright install chromium
+```
+
+### 准备 Runner 专用 FFmpeg
+
+`runner/src/record.ts` 使用项目根目录相对路径 `ffmpeg/ffmpeg.exe`。Windows 可自动下载：
+
+```bash
+cd runner
+npm run download-ffmpeg
+```
+
+或手动复制系统 FFmpeg：
+
+```bash
+# Windows PowerShell
+Copy-Item -Recurse -Force "C:\path\to\ffmpeg\bin\*.exe" "../ffmpeg/"
+
+# Git Bash / Linux / macOS
+cp /path/to/ffmpeg/bin/* ../ffmpeg/
+```
+
+验证：
+
+```bash
+../ffmpeg/ffmpeg.exe -version
+```
+
+### 准备 Chrome Headless Shell
+
+`template/remotion.config.ts` 指定了浏览器路径为项目根目录的 `chrome-headless-shell-win64/chrome-headless-shell.exe`。
+
+自动准备：
+
+```bash
+cd template
+npx remotion browser ensure
+```
+
+如果 Remotion 把浏览器下载到 `template/node_modules/.remotion/...`，需要复制到项目根目录：
+
+```bash
+# Windows PowerShell
+Copy-Item -Recurse -Force "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64" "../chrome-headless-shell-win64"
+
+# Git Bash / Linux / macOS
+cp -r "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64" "../chrome-headless-shell-win64"
+```
+
+验证：
+
+```bash
+npx remotion browser ensure
+```
+
+应输出 `Has browser at ../chrome-headless-shell-win64/chrome-headless-shell.exe`。
+
 如果以上任何一条检查失败，提示用户按 README.md 中的「依赖要求」安装对应软件，或协助其完成安装后再继续。
 
-如果渲染时缺少 Chrome Headless Shell，可参阅 README.md 中的手动下载说明，或使用 `--browser-executable` 指定本地 Chrome 路径。
+## System Prompt 核心约束（AI 生成脚本时必须遵守）
+
+将以下内容植入 AI 的 System Prompt。它是不可逾越的红线，用于杜绝“点击即响应”导致的音画不同步。
+
+### 强制约束：真实环境交互模拟
+
+你正在为一个存在网络延迟的真实浏览器环境生成脚本，而非理想的本地 Demo。你必须遵守以下规则：
+
+1. **耗时预演机制（Mandatory）**：
+   在生成最终脚本前，必须在内部逻辑中模拟一遍操作流程。任何涉及数据请求（点击按钮、页面跳转、搜索查询）的操作，必须自动预留 1–5 秒的“加载耗时”。严禁出现操作瞬间完成的描述。
+
+2. **字幕覆盖原则**：
+   字幕（即 `narration`）的出现时机必须早于点击操作，且持续时间必须覆盖整个加载过程。
+   - 错误示例：点击按钮 -> 显示结果（字幕短促）。
+   - 正确示例：点击按钮 -> （字幕持续：正在加载数据...）-> 显示结果。
+
+3. **防变形指令**：
+   无论用户输入多么简略，你都必须补全加载等待时间。如果检测到连续操作（如点击 A 后立即点击 B），且中间没有加载描述，你必须自动插入“系统响应”、“加载中”或“渲染页面”的缓冲时段，并在 YAML 中用 `wait` / `wait_for_selector` / `wait_after` 表达。
+
+4. **输出格式**：
+   在生成最终 YAML 前，必须先按以下四列输出分镜计划，以便人工复核节奏：
+
+   | 时间戳 | 操作 | 画面/加载状态 | 旁白/字幕 | 预估耗时 |
+
+   其中“画面/加载状态”必须明确写出 loading、骨架屏、spinner、toast 等真实状态。
+
+> 这些约束会与本 Skill 后续“分段创作规则”共同生效。
+
+## 领域专用约束
+
+不同目标网站的交互模式差异很大。本 Skill 在生成脚本时，会根据用户描述的目标类型自动拼接对应的领域约束。
+
+| 目标类型 | 约束文件 |
+|---|---|
+| 后台管理系统（SaaS / ERP / CMS） | `domains/admin.md` |
+| 移动端 H5 / 小程序 Web-View | `domains/mobile-h5.md` |
+| 文档站 / 官网 / 内容站点 | `domains/docs-site.md` |
+| 系统级桌面操作 / OBS 素材 | `domains/obs-system.md` |
+
+如果用户未明确类型，先通过 1–2 个问题确认，再选择对应约束。
 
 ## 标准输入
 
@@ -93,31 +202,36 @@ npm run setup
 
 ### 1. 拆分 Segment 并列出分镜计划
 
-根据用户描述的操作流程，按 Segment 切分规则把步骤分组，生成一份**分镜计划**告诉用户：
+根据用户描述的操作流程，按 Segment 切分规则把步骤分组，生成一份**分镜计划**告诉用户。分镜计划必须采用以下四列格式，以便复核节奏：
 
 ```markdown
 ## 分镜计划
 
 - **Segment 1：登录平台**
-  - navigate → 登录页
-  - input 用户名
-  - input 密码
-  - click 登录按钮
-  - narration："大家好，今天演示...输入账号密码登录。"
+
+  | 时间戳 | 操作 | 画面/加载状态 | 旁白/字幕 | 预估耗时 |
+  |---|---|---|---|---|
+  | 00:00 | navigate 到登录页 | 页面白屏 → 表单渲染完成 | 大家好，今天演示后台登录流程。 | 3.0s |
+  | 00:03 | input 用户名/密码 | 输入框已可交互 | 输入账号密码。 | 2.0s |
+  | 00:05 | click 登录按钮 | 按钮置灰，出现 Spinner | 点击登录后，系统需要验证身份。 | 3.0s |
+  | 00:08 | wait_for_selector 工作台 | 加载完成，进入首页 | 登录成功，进入工作台。 | 2.0s |
 
 - **Segment 2：进入门店榜单**
-  - navigate → 平台首页（恢复状态）
-  - click 评级管理
-  - click 门店榜单
-  - scroll 浏览数据
-  - narration："点击评级管理菜单...浏览榜单数据。"
+
+  | 时间戳 | 操作 | 画面/加载状态 | 旁白/字幕 | 预估耗时 |
+  |---|---|---|---|---|
+  | 00:10 | navigate → 平台首页（恢复状态） | 页面加载中 | 回到平台首页。 | 2.0s |
+  | 00:12 | click 评级管理 | 菜单展开动画 | 点击左侧评级管理菜单。 | 1.5s |
+  | 00:13 | click 门店榜单 | 表格区域 skeleton → 数据返回 | 等待榜单数据加载。 | 4.0s |
+  | 00:17 | scroll 浏览数据 | 表格行逐行渲染 | 数据加载完成，浏览榜单。 | 3.0s |
 ```
 
 每份计划必须说明：
 - 分成几个 segment
 - 每个 segment 里有哪些操作步骤
-- 每个 segment 的 narration 大意
+- 每个 segment 的 `narration` 大意，且必须覆盖对应“画面/加载状态”的耗时
 - 哪里需要 OBS 素材（如果有）
+- 预估总时长是否和 narration 语速匹配
 
 **等用户确认分镜计划后，再生成 `tutorial.yaml`。**
 
@@ -240,6 +354,12 @@ Remotion 是按帧渲染的，CSS animation / Tailwind animate 类不会正确�
 
 7. **避免一个 segment 内长时间滚动**
    - 长滚动是时间漂移的主要来源。拆成多个短滚动步骤，或分成多个 segment。
+
+8. **避免 segment 拼接处出现黑屏/过渡画面（Mandatory）**
+   - segment 的切分点必须落在「页面已稳定加载完成」的画面，禁止切在路由转场、白屏、加载动画、弹窗展开的过程中。
+   - 每个 segment 的 `navigate` 应尽量直接打开最终路由，避免通过 SPA 菜单点击触发内部路由过渡，否则录制的 segment 开头会包含黑屏/白屏。
+   - segment 之间的衔接已通过 Remotion 添加淡入淡出和最后一帧冻结进行平滑过渡；脚本侧仍需保证切换前后两端的画面都是稳定内容，而不是过渡帧。
+   - 如果必须展示菜单点击，请把点击动作放在 segment 中间，并用 `wait` 等待目标页面完全渲染后再结束该 segment。
 
 ### 正确示例
 
