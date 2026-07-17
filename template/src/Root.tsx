@@ -26,6 +26,7 @@ export const RemotionRoot: React.FC = () => {
         captions: meta.captions,
         stepTimeline: meta.stepTimeline ?? { steps: [] },
         clips: meta.clips ?? [],
+        clickActions: meta.clickActions ?? [],
       }}
     />
   );

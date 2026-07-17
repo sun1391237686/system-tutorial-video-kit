@@ -92,6 +92,65 @@ assets:
 | `duration_ms` | number | `1200` | 高亮持续时间 |
 | `radius` | number | `180` | 聚光灯半径 |
 
+### screen
+
+用于把录屏内容渲染成「3D 倾斜屏幕」效果，类似短视频中把手机/电脑屏幕放在桌面上展示的风格。
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `enabled` | boolean | `false` | 是否启用倾斜屏幕效果（启用后会替换旧的 `camera_mode: 2.5d`） |
+| `rotate_x` | number | `8` | 绕 X 轴旋转角度（俯视倾斜） |
+| `rotate_y` | number | `24` | 绕 Y 轴旋转角度（左右倾斜） |
+| `rotate_z` | number | `0` | 绕 Z 轴旋转角度（平面旋转） |
+| `scale` | number | `0.82` | 屏幕缩放比例，避免倾斜后超出画布 |
+| `radius` | number | `28` | 屏幕圆角半径 |
+| `border_width` | number | `4` | 屏幕边框宽度 |
+| `border_color` | string | `rgba(255,255,255,0.18)` | 边框颜色 |
+| `shadow_color` | string | `rgba(0,0,0,0.55)` | 投影颜色 |
+| `shadow_blur` | number | `80` | 投影模糊半径 |
+| `shadow_offset_x` | number | `0` | 投影水平偏移 |
+| `shadow_offset_y` | number | `40` | 投影垂直偏移 |
+| `reflection_enabled` | boolean | `true` | 是否显示底部倒影 |
+| `reflection_alpha` | number | `0.18` | 倒影透明度 |
+| `reflection_height` | number | `120` | 倒影高度（像素） |
+| `background_type` | string | `gradient` | 背景类型：`solid` / `gradient` / `image` / `particle-wave` |
+| `background_color` | string | `#0f0f12` | `solid` 模式下的背景色 |
+| `background_gradient` | string | `radial-gradient(...)` | `gradient` 模式下的渐变 CSS |
+| `background_image` | string | - | `image` 模式下背景图片路径（相对 `template/public/`） |
+| `background_size` | string | `cover` | `image` 模式下图片填充方式：`cover` / `contain` |
+| `particle.color` | string | `rgba(255,255,255,0.55)` | 粒子颜色 |
+| `particle.count` | number | `40` | 粒子横向密度（总粒子数会按画面比例自动计算） |
+| `particle.size` | number | `2` | 粒子基础大小 |
+| `particle.wave_speed` | number | `0.8` | 波浪流动速度 |
+| `particle.wave_amplitude` | number | `60` | 波浪摆动幅度 |
+| `particle.wave_frequency` | number | `0.02` | 波浪密度 |
+| `animation` | string | `tilt-in` | 入场动画：`none` / `tilt-in`（从更倾斜角度翻转入场） |
+| `animation_duration_frames` | number | `45` | 入场动画持续帧数（约 1.5s @ 30fps） |
+
+```yaml
+style:
+  screen:
+    enabled: true
+    rotate_x: 10
+    rotate_y: 28
+    scale: 0.78
+    radius: 32
+    border_width: 3
+    border_color: "rgba(255, 255, 255, 0.22)"
+    shadow_color: "rgba(0, 0, 0, 0.6)"
+    shadow_blur: 100
+    shadow_offset_y: 50
+    reflection_enabled: true
+    reflection_alpha: 0.15
+    reflection_height: 140
+    background_type: "gradient"
+    background_gradient: "radial-gradient(ellipse at 50% 30%, #2a2d35 0%, #0f0f12 60%, #000000 100%)"
+    animation: "tilt-in"
+    animation_duration_frames: 45
+```
+
+> 提示：`rotate_y` 越大，屏幕看起来越像侧放；`rotate_x` 越大，越像俯视。建议先设置为 `rotate_x: 8`、`rotate_y: 24` 观察效果，再微调。
+
 ---
 
 ## steps

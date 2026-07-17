@@ -58,3 +58,6 @@ tmp/
 temp/
 *.tmp
 /docs/images/generated/
+
+# WeChat article assets
+gzh-article/

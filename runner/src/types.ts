@@ -10,6 +10,11 @@ export interface TutorialConfig {
   tts: Record<string, unknown>;
   style: Record<string, unknown>;
   assets?: Record<string, unknown>;
+  record?: {
+    headless?: boolean;
+    stealth?: boolean;
+    noSandbox?: boolean;
+  };
   steps: Step[];
 }
 
@@ -19,7 +24,15 @@ export interface Step {
   narration?: string;
   wait_after?: number;
   highlight?: boolean;
+  spotlight?: boolean;
+  glow?: {
+    enabled?: boolean;
+    color?: string;
+    width?: number;
+  };
   zoom?: number;
+  cursor?: boolean;
+  cursorMoveDurationMs?: number;
   [key: string]: unknown;
 }
 
@@ -34,6 +47,16 @@ export interface ClickAction {
   timeMs: number;
   x: number;
   y: number;
+  width?: number;
+  height?: number;
   highlight?: boolean;
+  glow?: {
+    enabled?: boolean;
+    color?: string;
+    width?: number;
+  };
+  spotlight?: boolean;
   zoom?: number;
+  cursor?: boolean;
+  cursorMoveDurationMs?: number;
 }

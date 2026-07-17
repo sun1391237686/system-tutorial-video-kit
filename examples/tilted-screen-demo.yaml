@@ -1,0 +1,98 @@
+metadata:
+  title: "倾斜屏幕展示示例"
+  description: "演示 System Tutorial Video Kit 的 3D 倾斜屏幕效果"
+  resolution: "1920x1080"
+  fps: 30
+  bitrate: "20M"
+  output_filename: "tilted-screen-demo.mp4"
+
+tts:
+  provider: "edge-tts"
+  voice: "zh-CN-XiaoxiaoNeural"
+  rate: "+0%"
+  volume: "+0%"
+  pitch: "+0Hz"
+
+style:
+  subtitle:
+    mode: "lyric"
+    position: "bottom"
+    font_size: 34
+    max_width: "75%"
+  cursor:
+    show: true
+    style: "arrow-glow"
+    color: "#00D4FF"
+  highlight:
+    enabled: true
+    type: "spotlight"
+    duration_ms: 1200
+    radius: 180
+  # 3D 倾斜屏幕效果：接近参考视频的轻微倾斜 + 流动网格背景
+  screen:
+    enabled: true
+    rotate_x: 2
+    rotate_y: 6
+    rotate_z: 0
+    scale: 0.92
+    radius: 20
+    border_width: 1
+    border_color: "rgba(255, 255, 255, 0.12)"
+    shadow_color: "rgba(0, 0, 0, 0.3)"
+    shadow_blur: 30
+    shadow_offset_x: 0
+    shadow_offset_y: 15
+    reflection_enabled: false
+    reflection_alpha: 0.08
+    reflection_height: 80
+    background_type: "particle-wave"
+    particle:
+      color: "rgba(255, 255, 255, 0.55)"
+      count: 140
+      size: 1.5
+      wave_speed: 0.5
+      wave_amplitude: 50
+      wave_frequency: 0.008
+    animation: "tilt-in"
+    animation_duration_frames: 45
+
+assets:
+  intro:
+    enabled: true
+    title: "倾斜屏幕效果演示"
+    subtitle: "像短视频一样展示你的操作录制"
+    duration_seconds: 3
+  outro:
+    enabled: true
+    text: "感谢观看"
+    duration_seconds: 3
+
+record:
+  headless: false
+  stealth: true
+
+steps:
+  - id: "navigate_home"
+    type: "navigate"
+    url: "https://www.artd.pro/"
+    narration: "大家好，这个示例展示倾斜屏幕效果。"
+
+  - id: "wait_slider"
+    type: "wait"
+    selector: ".drag_verify .dv_handler"
+    wait_after: 500
+
+  - id: "drag_slider"
+    type: "drag"
+    selector: ".drag_verify .dv_handler"
+    direction: "right"
+    distance: 405
+    wait_after: 300
+    narration: "拖动滑块完成验证。"
+
+  - id: "click_login"
+    type: "click"
+    selector: 'button:has-text("登录")'
+    highlight: true
+    wait_after: 200
+    narration: "点击登录按钮。"

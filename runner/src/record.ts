@@ -1,4 +1,4 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Browser, type Page, type BrowserContextOptions } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 import YAML from 'yaml';
@@ -217,15 +217,50 @@ async function main() {
 
   const browserSegments = computeBrowserSegments(config.steps);
 
+  const headless = config.record?.headless ?? false;
+  const stealth = config.record?.stealth ?? true;
+  const noSandbox = config.record?.noSandbox ?? false;
+
+  const launchArgs: string[] = [];
+  if (stealth) {
+    launchArgs.push(
+      '--disable-blink-features=AutomationControlled',
+      '--disable-features=IsolateOrigins,site-per-process'
+    );
+  }
+  if (noSandbox) {
+    launchArgs.push('--no-sandbox', '--disable-setuid-sandbox');
+  }
+
   const browser = await chromium.launch({
-    headless: false,
+    headless,
+    args: launchArgs.length > 0 ? launchArgs : undefined,
   });
 
-  const context = await browser.newContext({
+  const contextOptions: BrowserContextOptions = {
     viewport: { width, height },
     deviceScaleFactor: 1,
     recordVideo: { dir: videoDir, size: { width, height } },
-  });
+  };
+
+  if (stealth) {
+    contextOptions.userAgent =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+    contextOptions.locale = 'zh-CN';
+    contextOptions.timezoneId = 'Asia/Shanghai';
+  }
+
+  const context = await browser.newContext(contextOptions);
+
+  if (stealth) {
+    await context.addInitScript(`
+      Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+      Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
+      Object.defineProperty(navigator, 'languages', { get: () => ['zh-CN', 'zh', 'en'] });
+      window.chrome = window.chrome || { runtime: {} };
+    `);
+  }
+
   const page = await context.newPage();
 
   const clickActions: ClickAction[] = [];

@@ -1,10 +1,10 @@
 metadata:
-  title: "Art Design Pro 后台管理系统基础操作教程"
-  description: "演示 Art Design Pro 的登录、工作台、用户管理、文章列表和退出登录"
+  title: "倾斜屏幕展示示例"
+  description: "演示 System Tutorial Video Kit 的 3D 倾斜屏幕效果"
   resolution: "1920x1080"
   fps: 30
   bitrate: "20M"
-  output_filename: "artd-pro-tutorial.mp4"
+  output_filename: "tilted-screen-demo.mp4"
 
 tts:
   provider: "edge-tts"
@@ -28,31 +28,65 @@ style:
     type: "spotlight"
     duration_ms: 1200
     radius: 180
+    glow:
+      color: "#00C853"
+      width: 3
+    spotlight:
+      dim_color: "rgba(0, 0, 0, 0.65)"
+      border_color: "rgba(0, 212, 255, 0.6)"
+  # 3D 倾斜屏幕效果：接近参考视频的轻微倾斜 + 流动网格背景
+  screen:
+    enabled: true
+    rotate_x: 2
+    rotate_y: 6
+    rotate_z: 0
+    scale: 0.92
+    radius: 20
+    border_width: 1
+    border_color: "rgba(255, 255, 255, 0.12)"
+    shadow_color: "rgba(0, 0, 0, 0.3)"
+    shadow_blur: 30
+    shadow_offset_x: 0
+    shadow_offset_y: 15
+    reflection_enabled: false
+    reflection_alpha: 0.08
+    reflection_height: 80
+    background_type: "particle-wave"
+    particle:
+      color: "rgba(255, 255, 255, 0.55)"
+      count: 140
+      size: 1.5
+      wave_speed: 0.5
+      wave_amplitude: 50
+      wave_frequency: 0.008
+    animation: "tilt-in"
+    animation_duration_frames: 45
 
 assets:
   intro:
     enabled: true
-    title: "Art Design Pro"
-    subtitle: "后台管理系统基础操作教程"
+    title: "倾斜屏幕效果演示"
+    subtitle: "像短视频一样展示你的操作录制"
     duration_seconds: 3
   outro:
     enabled: true
     text: "感谢观看"
     duration_seconds: 3
 
+record:
+  headless: false
+  stealth: true
+
 steps:
-  # Segment 1: 登录系统
-  - id: "navigate_login"
+  - id: "navigate_home"
     type: "navigate"
     url: "https://www.artd.pro/"
-    section: "登录系统"
-    narration: "大家好，今天演示 Art Design Pro 后台管理系统。"
+    narration: "大家好，这个示例展示倾斜屏幕效果。"
 
-  - id: "wait_login_page_ready"
+  - id: "wait_slider"
     type: "wait"
     selector: ".drag_verify .dv_handler"
     wait_after: 500
-    narration: "页面正在加载，请稍等。"
 
   - id: "drag_slider"
     type: "drag"
@@ -60,99 +94,13 @@ steps:
     direction: "right"
     distance: 405
     wait_after: 300
-    narration: "拖动滑块完成安全验证。"
+    narration: "拖动滑块完成验证。"
 
   - id: "click_login"
     type: "click"
     selector: 'button:has-text("登录")'
-    highlight: true
+    zoom: 1.25
+    cursor: true
+    cursorMoveDurationMs: 800
     wait_after: 200
-    narration: "点击登录按钮进入系统。"
-
-  # Segment 2: 认识工作台（登录后自然跳转）
-  - id: "wait_login_complete"
-    type: "wait"
-    selector: 'text=总访问次数'
-    wait_after: 500
-    narration: "系统正在验证身份并加载工作台，请稍等。"
-
-  - id: "scroll_console"
-    type: "scroll"
-    direction: "down"
-    step: 400
-    delay: 800
-    max_steps: 2
-    narration: "向下滚动查看更多数据卡片和图表。"
-
-  # Segment 3: 用户管理（直接跳转到目标路由，避免菜单点击过渡黑屏）
-  - id: "navigate_user_management"
-    type: "navigate"
-    url: "https://www.artd.pro/#/system/user"
-    section: "用户管理"
-    narration: "接下来，进入用户管理。"
-
-  - id: "wait_user_table"
-    type: "wait"
-    selector: ".el-table__row"
-    wait_after: 500
-
-  - id: "scroll_user_table"
-    type: "scroll"
-    direction: "down"
-    step: 300
-    delay: 600
-    max_steps: 2
-    narration: "这里展示了所有用户信息，支持搜索、编辑和权限配置。"
-
-  # Segment 4: 文章管理（直接跳转到目标路由）
-  - id: "navigate_article_list"
-    type: "navigate"
-    url: "https://www.artd.pro/#/article/article-list"
-    section: "文章管理"
-    narration: "再来到文章管理，查看已发布的文章列表。"
-
-  - id: "wait_article_list"
-    type: "wait"
-    selector: "input[placeholder=\"输入文章标题查询\"]"
-    wait_after: 500
-
-  - id: "scroll_article_list"
-    type: "scroll"
-    direction: "down"
-    step: 400
-    delay: 800
-    max_steps: 2
-    narration: "这里展示了各类技术文章，支持按年份筛选和搜索。"
-
-  # Segment 5: 退出登录
-  - id: "navigate_console_logout"
-    type: "navigate"
-    url: "https://www.artd.pro/#/dashboard/console"
-    section: "安全退出"
-    narration: "操作完成后，我们安全退出系统。"
-
-  - id: "click_avatar"
-    type: "click"
-    selector:
-      - 'img.rounded-full[src^="data:image"]'
-      - 'img.rounded-full'
-      - '.el-tooltip__trigger.rounded-full'
-    highlight: true
-    wait_after: 800
-
-  - id: "click_logout"
-    type: "click"
-    selector:
-      - '.log-out'
-      - 'text=退出登录'
-    highlight: true
-    wait_after: 1000
-
-  - id: "click_confirm_logout"
-    type: "click"
-    selector:
-      - '.el-message-box__btns button:has-text("确定")'
-      - 'button:has-text("确定")'
-    highlight: true
-    wait_after: 2000
-    narration: "点击右上角头像，选择退出登录。感谢观看。"
+    narration: "点击登录按钮。"

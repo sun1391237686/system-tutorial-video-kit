@@ -73,7 +73,13 @@ export async function click(
     timeMs: elapsed(),
     x,
     y,
+    width: box.width,
+    height: box.height,
     highlight: step.highlight,
+    glow: step.glow,
+    spotlight: step.spotlight,
     zoom: step.zoom,
+    cursor: step.cursor,
+    cursorMoveDurationMs: step.cursorMoveDurationMs,
   };
 }

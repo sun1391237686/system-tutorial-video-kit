@@ -88,8 +88,18 @@ export interface ClickAction {
   timeMs: number;
   x: number;
   y: number;
+  width?: number;
+  height?: number;
   highlight?: boolean;
+  glow?: {
+    enabled?: boolean;
+    color?: string;
+    width?: number;
+  };
+  spotlight?: boolean;
   zoom?: number;
+  cursor?: boolean;
+  cursorMoveDurationMs?: number;
 }
 
 export interface TutorialConfig {
@@ -109,6 +119,46 @@ export interface TutorialConfig {
     pitch?: string;
   };
   style: {
+    camera_mode?: 'flat' | '2.5d';
+    screen?: {
+      enabled?: boolean;
+      rotate_x?: number;
+      rotate_y?: number;
+      rotate_z?: number;
+      scale?: number;
+      radius?: number;
+      border_width?: number;
+      border_color?: string;
+      shadow_color?: string;
+      shadow_blur?: number;
+      shadow_offset_x?: number;
+      shadow_offset_y?: number;
+      reflection_enabled?: boolean;
+      reflection_alpha?: number;
+      reflection_height?: number;
+      background_type?: 'solid' | 'gradient' | 'image' | 'particle-wave' | 'flowing-grid';
+      background_color?: string;
+      background_gradient?: string;
+      background_image?: string;
+      background_size?: 'cover' | 'contain';
+      particle?: {
+        color?: string;
+        count?: number;
+        size?: number;
+        wave_speed?: number;
+        wave_amplitude?: number;
+        wave_frequency?: number;
+      };
+      grid?: {
+        line_color?: string;
+        spacing?: number;
+        speed?: number;
+        angle?: number;
+        line_width?: number;
+      };
+      animation?: 'none' | 'tilt-in';
+      animation_duration_frames?: number;
+    };
     subtitle?: {
       mode?: 'lyric' | 'word' | 'none';
       position?: 'bottom' | 'center';
@@ -125,6 +175,14 @@ export interface TutorialConfig {
       type?: 'spotlight' | 'circle' | 'zoom';
       duration_ms?: number;
       radius?: number;
+      glow?: {
+        color?: string;
+        width?: number;
+      };
+      spotlight?: {
+        dim_color?: string;
+        border_color?: string;
+      };
     };
   };
   assets?: {

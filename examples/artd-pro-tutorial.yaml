@@ -40,6 +40,11 @@ assets:
     text: "感谢观看"
     duration_seconds: 3
 
+record:
+  headless: false
+  stealth: true
+  # noSandbox: true   # Docker/CI 以 root 运行时再开
+
 steps:
   # Segment 1: 登录系统
   - id: "navigate_login"
